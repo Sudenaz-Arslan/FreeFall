@@ -25,6 +25,6 @@ contract DeployFreefall is ScaffoldETHDeploy {
      *      - Export contract addresses & ABIs to `nextjs` packages
      */
     function run() external ScaffoldEthDeployerRunner {
-        new Freefall(deployer);
+        new Freefall();
     }
 }
