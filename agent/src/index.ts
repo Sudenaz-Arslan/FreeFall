@@ -142,13 +142,13 @@ async function runReal() {
     } finally { pending.delete(key); }
   };
 
-  let busy = false;
+  let busy = false; let lastRun = 0;
   const onBlock = async (n: bigint) => {
-    if (busy || n <= currentBlock) { if (n > currentBlock) currentBlock = n; return; }
-    busy = true;
+    if (busy || n <= currentBlock || Date.now() - lastRun < 1000) { if (n > currentBlock) currentBlock = n; return; }
+    busy = true; lastRun = Date.now();
     try {
       currentBlock = n;
-      const logs: Log[] = await pub.getLogs({ address, fromBlock: processed + 1n, toBlock: n });
+      const logs: Log[] = await pub.getLogs({ address, fromBlock: (n - processed > 50n ? n - 50n : processed + 1n), toBlock: n });
       processed = n;
       let changed = false;
       for (const g of logs) {
@@ -158,7 +158,7 @@ async function runReal() {
       }
       if (changed) await refresh();
       decide((s, l, p) => { void buy(s, l, p); });
-    } catch (e) { console.error("Blok işlenemedi:", (e as Error).message.split("\n")[0]); }
+    } catch (e) { console.error("Blok işlenemedi:", (e as Error).message.split("\n").filter(Boolean).slice(0, 3).join(" | ")); }
     finally { busy = false; }
   };
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { HumanBuyer } from "./_components/HumanBuyer";
 import { QRCodeSVG } from "qrcode.react";
 
 type AgentState = { key: string; emoji: string; name: string; thought: string; wins: number; misses: number };
@@ -87,6 +88,7 @@ export default function StagePage() {
                   <span>taban {hero.floorPrice}</span>
                   <span>başlangıç {hero.startPrice}</span>
                 </div>
+                <HumanBuyer key={hero.id} id={hero.id} sold={hero.sold} name={hero.name} />
               </>
             ) : (
               <h1 className="text-4xl">Yeni ürün bekleniyor...</h1>

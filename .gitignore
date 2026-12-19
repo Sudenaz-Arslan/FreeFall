@@ -21,3 +21,5 @@ node_modules
 
 # cli
 dist
+.env
+packages/nextjs/public/agent-thoughts.json

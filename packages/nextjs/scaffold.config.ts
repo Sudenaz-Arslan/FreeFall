@@ -29,7 +29,7 @@ const scaffoldConfig = {
   // The key is the chain ID, and the value is the HTTP RPC URL
   rpcOverrides: {
     // Example:
-    // [chains.mainnet.id]: "https://mainnet.buidlguidl.com",
+    [chains.monadTestnet.id]: "https://rpc-testnet.monadinfra.com",
   },
 
   // This is ours WalletConnect's default project ID.
