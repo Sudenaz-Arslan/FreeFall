@@ -1,80 +1,100 @@
-# 🏗 Scaffold-ETH 2 Foundry Edition + Monad Testnet Configuration
+# 🍰 Freefall
 
-<h4 align="center">
-  <a href="https://docs.scaffoldeth.io">Documentation</a> |
-  <a href="https://scaffoldeth.io">Website</a>
-</h4>
+**Fiyatı her blokta düşen son dakika ürünleri ve senin yerine kapan yapay zekâ ajanları, Monad üzerinde.**
 
-🧪 An open-source, up-to-date toolkit for building decentralized applications (dapps) on the Ethereum blockchain. It's designed to make it easier for developers to create and deploy smart contracts and build user interfaces that interact with those contracts.
+*Last-minute leftovers whose price drops every block, plus AI shopping agents that buy for you within on-chain spending limits. Built on Monad testnet at Monad Blitz Kayseri v2.*
 
-⚙️ Built using NextJS, RainbowKit, Foundry, Wagmi, Viem, and Typescript.
+---
 
-- ✅ **Contract Hot Reload**: Your frontend auto-adapts to your smart contract as you edit it.
-- 🪝 **[Custom hooks](https://docs.scaffoldeth.io/hooks/)**: Collection of React hooks wrapper around [wagmi](https://wagmi.sh/) to simplify interactions with smart contracts with typescript autocompletion.
-- 🧱 [**Components**](https://docs.scaffoldeth.io/components/): Collection of common web3 components to quickly build your frontend.
-- 🔥 **Burner Wallet & Local Faucet**: Quickly test your application with a burner wallet and local faucet.
-- 🔐 **Integration with Wallet Providers**: Connect to different wallet providers and interact with the Ethereum network.
+## Sorun
 
-![Debug Contracts tab](https://github.com/scaffold-eth/scaffold-eth-2/assets/55535804/b237af0c-5027-4849-a5c1-2e31495cccb1)
+Pastaneler ve fırınlar her akşam satılmayan pasta, ekmek ve kruvasanı çöpe atıyor. İndirim yapmak istiyorlar ama ne kadar indirim yapacaklarını bilmiyorlar. Müşteriler de "ne zaman ucuzlayacak?" diye sürekli kontrol edemiyor.
 
-## Requirements
+## Çözüm
 
-Before you begin, you need to install the following tools:
+1. **Satıcı ürünü listeler.** Başlangıç fiyatını, taban fiyatı ve süreyi girer.
+2. **Fiyat her blokta düşer.** Fiyat zincirdeki blok numarasından hesaplanır, kimse elle değiştiremez.
+3. **İlk alan kazanır.** İnsan ya da ajan, kim önce alırsa ürün onundur. Geç kalanların denemesi reddedilmez, zincire "kaçırdı" (`Missed`) olarak kaydedilir.
+4. **Ajanın senin yerine bekler.** Kullanıcı bir ajana yetki verir ve kontratta ürün başı ile toplam harcama limiti koyar. Ajan bu limitin dışına çıkamaz.
 
-- [Node (>= v20.18.3)](https://nodejs.org/en/download/)
-- Yarn ([v1](https://classic.yarnpkg.com/en/docs/install/) or [v2+](https://yarnpkg.com/getting-started/install))
-- [Git](https://git-scm.com/downloads)
+## Neden Monad?
 
-## Quickstart
+- **Yaklaşık 0,3 saniyelik bloklar** sayesinde fiyat gerçekten "akıyor". Yavaş bir zincirde düşen fiyat açık artırması anlamsız olurdu.
+- **Yaklaşık 0,6 saniyede kesinlik** ile "kim önce aldı?" sorusunun cevabı anında ve tartışmasız belli olur.
+- **Düşük ücretler** sayesinde ajanlar sık sık deneyebilir. Kaçırılan denemeler bile zincire yazılıyor ve sahnede canlı sayılıyor.
+- Monad burada sadece ödeme için kullanılmıyor. **Fiyat, sıralama ve ajan yetkileri** tamamen kontratta.
 
-To get started with Scaffold-ETH 2, follow the steps below:
+## Ajanlar
 
-1. Install dependencies if it was skipped in CLI:
+Üç farklı karakterde ajan aynı ürünler için yarışıyor:
+
+| Ajan | Strateji |
+|---|---|
+| 🐇 Sabırsız | Fiyat başlangıcın %70'ine inince hemen alır |
+| 🐢 Cimri | Tabana çok yakın olana kadar bekler |
+| 🦊 Akıllı | Rakiplerin kaçırdığı denemeleri izler. Rekabet artarsa erken, süre azalırsa daha agresif davranır |
+
+Ajanlar yeni blokları yarım saniyede bir okur, `Sold` / `Missed` / `Listed` olaylarını izler ve `buyFor` çağrısını sabit gas limitiyle gönderir. Her kararın gerekçesi canlı panoya yazılır.
+
+## Mimari
 
 ```
-cd my-dapp-example
+packages/foundry/contracts/Freefall.sol   Akıllı kontrat (liste, düşen fiyat, alım, ajan limitleri)
+packages/foundry/test/Freefall.t.sol      Kontrat testleri (8 test)
+packages/nextjs/app/showcase/             Vitrin: düşen fiyatlı ürünler, bakiye yükle, al
+packages/nextjs/app/my-agent/             Ajanım: ajana yetki ver, ürün başı ve toplam limit koy
+packages/nextjs/app/bakery/               Fırın: satıcı ürün listeler
+packages/nextjs/app/stage/                Canlı pano: fiyat, ajan düşünceleri, sayaçlar, insan vs ajan
+agent/                                    3 yapay zekâ alışveriş ajanı (TypeScript + viem)
+```
+
+**Kontrat (Monad testnet, zincir 10143):** [`0xc6fd2bdbcf7e59801eea6675ff953a795caba56e`](https://testnet.monadvision.com/address/0xc6fd2bdbcf7e59801eea6675ff953a795caba56e)
+
+Temel fonksiyonlar: `createListing`, `currentPrice`, `buy`, `deposit`, `withdraw`, `setAgent`, `buyFor`
+Olaylar: `Listed`, `Sold(id, buyer, price, byAgent)`, `Missed(id, trier)`
+
+Fiyat formülü:
+`fiyat = başlangıç - (başlangıç - taban) × geçen_blok / süre` (süre bitince taban fiyat)
+
+## Çalıştırma
+
+```bash
+# Web arayüzü
 yarn install
+yarn start                # http://localhost:3000, pano: /stage
+
+# Ajanlar
+cd agent
+npm install
+npm run mock              # zincire bağlanmadan deneme modu
+cp .env.example .env      # kontrat adresi ve ajan anahtarlarını doldur
+npm run setup             # her ajan bakiye yatırır ve limitini kaydeder
+npm start                 # gerçek Monad testnet
+
+# Yardımcı komutlar (agent klasöründe)
+npx tsx listele.ts "Çikolatalı pasta" 0.05 0.01 150   # terminalden ilan aç
+npx tsx bakiye.ts         # ajan cüzdanlarının MON bakiyesi
+npx tsx limit.ts          # kullanıcının kontrat bakiyesi ve ajan limitleri
 ```
 
-2. Run a local network in the first terminal:
+## Testler
 
-```
-yarn chain
-```
-
-This command starts a local Ethereum network using Foundry. The network runs on your local machine and can be used for testing and development. You can customize the network configuration in `packages/foundry/foundry.toml`.
-
-3. On a second terminal, deploy the test contract:
-
-```
-yarn deploy
+```bash
+yarn foundry:test         # 8 kontrat testi
+yarn next:check-types     # arayüz tip kontrolü
 ```
 
-This command deploys a test smart contract to the local network. The contract is located in `packages/foundry/contracts` and can be modified to suit your needs. The `yarn deploy` command uses the deploy script located in `packages/foundry/script` to deploy the contract to the network. You can also customize the deploy script.
+Test edilenler: fiyatın bloklarla düşmesi, hatalı ilanın reddedilmesi, insan alıcının önce bakiye yatırması, ajanın limit içinde alması, toplam limitin aşılamaması, yetkisiz ajanın reddedilmesi, geç kalanın `Missed` olarak kaydedilmesi, bakiye çekme.
 
-4. On a third terminal, start your NextJS app:
+> ⚠️ `.env` dosyası ajanların özel anahtarlarını içerir ve repoya eklenmez. Sadece test cüzdanları kullanın.
 
-```
-yarn start
-```
+## Gelecek
 
-Visit your app on: `http://localhost:3000`. You can interact with your smart contract using the `Debug Contracts` page. You can tweak the app config in `packages/nextjs/scaffold.config.ts`.
+Bugün pasta ve ekmek. Aynı model son dakika otel odası, otobüs ve uçak bileti, boş kalan randevu saatleri gibi "süresi dolunca değeri sıfırlanan" her şey için çalışır.
 
-Run smart contract test with `yarn foundry:test`
+## Ekip
 
-- Edit your smart contracts in `packages/foundry/contracts`
-- Edit your frontend homepage at `packages/nextjs/app/page.tsx`. For guidance on [routing](https://nextjs.org/docs/app/building-your-application/routing/defining-routes) and configuring [pages/layouts](https://nextjs.org/docs/app/building-your-application/routing/pages-and-layouts) checkout the Next.js documentation.
-- Edit your deployment scripts in `packages/foundry/script`
+- **Feyza:** akıllı kontrat, Vitrin / Ajanım / Fırın sayfaları
+- **Sude:** yapay zekâ ajanları, sahne panosu, sunum
 
-
-## Documentation
-
-Visit our [docs](https://docs.scaffoldeth.io) to learn how to start building with Scaffold-ETH 2.
-
-To know more about its features, check out our [website](https://scaffoldeth.io).
-
-## Contributing to Scaffold-ETH 2
-
-We welcome contributions to Scaffold-ETH 2!
-
-Please see [CONTRIBUTING.MD](https://github.com/scaffold-eth/scaffold-eth-2/blob/main/CONTRIBUTING.md) for more information and guidelines for contributing to Scaffold-ETH 2.
+Monad Blitz Kayseri v2 için Scaffold-ETH 2 ile geliştirildi.
