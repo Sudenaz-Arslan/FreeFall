@@ -25,7 +25,8 @@ const Bakery = () => {
   const startW = toWei(start);
   const floorW = toWei(floor);
   const blocksN = /^\d+$/.test(blocks) && Number(blocks) > 0 ? BigInt(blocks) : undefined;
-  const valid = !!name.trim() && startW !== undefined && floorW !== undefined && blocksN !== undefined && startW > floorW;
+  const valid =
+    !!name.trim() && startW !== undefined && floorW !== undefined && blocksN !== undefined && startW > floorW;
 
   const create = async () => {
     if (!valid) return;
@@ -90,9 +91,9 @@ const Bakery = () => {
           <div className="mt-3 text-xl font-semibold">{name || "Ürün adı"}</div>
           <svg viewBox="0 0 240 100" className="mt-4 w-full">
             <line x1="0" y1="90" x2="240" y2="90" stroke="#2a2a31" strokeDasharray="4 4" />
-            <polyline points="0,10 240,90" fill="none" stroke="#f59e0b" strokeWidth="2.5" strokeLinecap="round" />
-            <circle cx="0" cy="10" r="4" fill="#f59e0b" />
-            <circle cx="240" cy="90" r="4" fill="#f59e0b" />
+            <polyline points="0,10 240,90" fill="none" stroke="#a78bfa" strokeWidth="2.5" strokeLinecap="round" />
+            <circle cx="0" cy="10" r="4" fill="#a78bfa" />
+            <circle cx="240" cy="90" r="4" fill="#a78bfa" />
           </svg>
           <div className="mt-2 flex justify-between font-mono text-sm">
             <span>{start} MON</span>

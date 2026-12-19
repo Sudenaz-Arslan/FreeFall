@@ -141,11 +141,11 @@ const Vitrin = () => {
     .slice(0, 6);
 
   return (
-    <div className="flex min-h-screen flex-col items-center gap-6 bg-gradient-to-b from-[#1a1206] via-base-200 to-[#140d22] p-8">
+    <div className="flex min-h-screen flex-col items-center gap-6 bg-gradient-to-b from-[#120d24] via-[#0d0d14] to-[#1a0f2e] p-8">
       <div className="text-center">
         <div className="text-5xl">🥐 🍰 🍞 🥯 🍪</div>
         <h1 className="mt-3 text-5xl font-black">
-          <span className="bg-gradient-to-r from-amber-300 to-orange-500 bg-clip-text text-transparent">Vitrin</span>
+          <span className="bg-gradient-to-r from-violet-400 to-fuchsia-400 bg-clip-text text-transparent">Vitrin</span>
         </h1>
         <p className="opacity-70">Fiyat her blokta düşer. Sen mi önce kaparsın, ajanlar mı?</p>
       </div>
