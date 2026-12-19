@@ -1,0 +1,38 @@
+[
+  {
+    "agent": "sabirsiz",
+    "emoji": "🐇",
+    "block": 1012,
+    "listingId": 1,
+    "itemName": "Çilekli Yaş Pasta (Mock)",
+    "price": "0.0790",
+    "target": "0.0790",
+    "message": "KAPIŞ! Fiyat 0.0790 MON (hedefim 0.0790 MON) -> buyFor gönderildi!",
+    "action": "aldi",
+    "updatedAt": "2026-12-19T08:39:30.038Z"
+  },
+  {
+    "agent": "cimri",
+    "emoji": "🐢",
+    "block": 1012,
+    "listingId": 1,
+    "itemName": "Çilekli Yaş Pasta (Mock)",
+    "price": "0.0790",
+    "target": "0.0370",
+    "message": "Geç kaldım! Ürün satıldı (Missed).",
+    "action": "kacirdi",
+    "updatedAt": "2026-12-19T08:39:30.038Z"
+  },
+  {
+    "agent": "akilli",
+    "emoji": "🦊",
+    "block": 1012,
+    "listingId": 1,
+    "itemName": "Çilekli Yaş Pasta (Mock)",
+    "price": "0.0790",
+    "target": "0.0745",
+    "message": "Geç kaldım! Ürün satıldı (Missed).",
+    "action": "kacirdi",
+    "updatedAt": "2026-12-19T08:39:30.038Z"
+  }
+]
