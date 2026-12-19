@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { createPublicClient, createWalletClient, http, webSocket, formatEther, type Address, type Hex, type Log } from "viem";
+import { createPublicClient, createWalletClient, http, fallback, parseEther, formatEther, type Address, type Hex, type Log } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { monadTestnet, foundry } from "viem/chains";
 import { freefallAbi, TOPIC } from "./abi.js";
@@ -26,6 +26,7 @@ const listingsForPanel = () => [...listings.values()].map((l) => ({
 }));
 
 // Her blokta her ajan icin karar ver
+const MAX_PRICE = parseEther(process.env.AGENT_MAX_PRICE ?? "0.08");
 function decide(buy: (s: Strategy, l: Listing, price: bigint) => void) {
   const market = { block: currentBlock, recentMissed: recentMissed() };
   const open = [...listings.values()].filter((l) => !l.sold);
@@ -34,7 +35,7 @@ function decide(buy: (s: Strategy, l: Listing, price: bigint) => void) {
     if (open.length === 0) { say(a, "Yeni ürün bekliyorum..."); continue; }
     let best: { l: Listing; price: bigint; target: bigint } | undefined;
     for (const l of open) {
-      const price = priceAt(l, currentBlock), target = s.target(l, market);
+      const price = priceAt(l, currentBlock), raw = s.target(l, market), target = raw < MAX_PRICE ? raw : MAX_PRICE;
       if (!best || price - target < best.price - best.target) best = { l, price, target };
     }
     const { l, price, target } = best!;
@@ -96,8 +97,9 @@ async function runReal() {
   const rpc = process.env.RPC_URL ?? "https://testnet-rpc.monad.xyz";
   const ws = process.env.WS_URL ?? "wss://testnet-rpc.monad.xyz";
   const gas = BigInt(process.env.GAS_LIMIT ?? "200000"); // Monad ucreti gas LIMITI uzerinden alir
-  const pub = createPublicClient({ chain, transport: http(rpc) });
-  const wsPub = createPublicClient({ chain, transport: webSocket(ws) });
+  const rpcs = [...new Set([rpc, "https://testnet-rpc.monad.xyz", "https://rpc-testnet.monadinfra.com"])];
+  const pub = createPublicClient({ chain, transport: fallback(rpcs.map((u) => http(u))) });
+  void ws;
 
   const wallets: Record<string, { client: ReturnType<typeof createWalletClient>; user: Address }> = {};
   for (const s of STRATEGIES) {
@@ -105,7 +107,7 @@ async function runReal() {
     if (!pk) { say(agents[s.key], "Cüzdan anahtarı yok (.env), bu tur oynamıyorum."); continue; }
     const account = privateKeyToAccount(pk);
     const user = (process.env[`AGENT_${s.key.toUpperCase()}_USER`] as Address) ?? account.address;
-    wallets[s.key] = { client: createWalletClient({ account, chain, transport: http(rpc) }), user };
+    wallets[s.key] = { client: createWalletClient({ account, chain, transport: fallback(rpcs.map((u) => http(u))) }), user };
     note(`${s.emoji} ${s.name} cüzdanı: ${account.address}`);
   }
 
@@ -142,7 +144,7 @@ async function runReal() {
     } finally { pending.delete(key); }
   };
 
-  let busy = false; let lastRun = 0;
+  let busy = false; let lastRun = 0; let lastScan = 0;
   const onBlock = async (n: bigint) => {
     if (busy || n <= currentBlock || Date.now() - lastRun < 1000) { if (n > currentBlock) currentBlock = n; return; }
     busy = true; lastRun = Date.now();
@@ -156,13 +158,18 @@ async function runReal() {
         if (g.topics[0] === TOPIC.Sold) { stats.sold++; changed = true; }
         if (g.topics[0] === TOPIC.Listed) changed = true;
       }
+      if (!changed && Date.now() - lastScan > 4000) {
+        lastScan = Date.now();
+        const c = await pub.readContract({ address, abi: freefallAbi, functionName: "listingCount" });
+        if (c > BigInt(listings.size)) changed = true;
+      }
       if (changed) await refresh();
       decide((s, l, p) => { void buy(s, l, p); });
     } catch (e) { console.error("Blok işlenemedi:", (e as Error).message.split("\n").filter(Boolean).slice(0, 3).join(" | ")); }
     finally { busy = false; }
   };
 
-  try { pub.watchBlockNumber({ onBlockNumber: onBlock, pollingInterval: 500, onError: (e) => console.error("Blok okuma hatası:", e.message) }); }
+  try { pub.watchBlockNumber({ onBlockNumber: onBlock, pollingInterval: 1000, onError: (e) => console.error("Blok okuma hatası:", e.message) }); }
   catch { note("WebSocket açılamadı, 300 ms'de bir yokluyorum."); pub.watchBlockNumber({ onBlockNumber: onBlock, pollingInterval: 300 }); }
 }
 

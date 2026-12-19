@@ -60,15 +60,7 @@ export function useDeployedContractInfo<TContractName extends ContractName>(
           return;
         }
 
-        const code = await publicClient.getBytecode({
-          address: deployedContract.address,
-        });
-
-        // If contract code is `0x` => no contract deployed on that address
-        if (code === "0x") {
-          setStatus(ContractCodeStatus.NOT_FOUND);
-          return;
-        }
+        // Freefall: kontrat deploy edildi; her kart icin getBytecode istegi 429 yapip yanlis hata veriyordu
         setStatus(ContractCodeStatus.DEPLOYED);
       } catch (e) {
         console.error(e);

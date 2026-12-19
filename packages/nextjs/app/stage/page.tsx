@@ -104,7 +104,7 @@ export default function StagePage() {
   const soldList = listings.filter(l => l.sold);
   const savedMon = soldList.reduce((sum, l) => sum + (+l.startPrice - +l.price), 0);
   const open = listings.filter(l => !l.sold);
-  const hero = open[0] ?? listings[listings.length - 1];
+  const hero = open[open.length - 1] ?? listings[listings.length - 1];
   const others = listings.filter(l => l.id !== hero?.id).slice(-6);
   const { stats } = data;
 

@@ -8,7 +8,12 @@ import { getAlchemyHttpUrl } from "~~/utils/scaffold-eth";
 const { targetNetworks } = scaffoldConfig;
 
 const MONAD_TESTNET_ID = 10143;
-const MONAD_RPCS = ["https://rpc-testnet.monadinfra.com", "https://rpc.ankr.com/monad_testnet"];
+const MONAD_RPCS = [
+  process.env.NEXT_PUBLIC_MONAD_RPC,
+  "https://rpc-testnet.monadinfra.com",
+  "https://testnet-rpc.monad.xyz",
+  "https://rpc.ankr.com/monad_testnet",
+].filter(Boolean) as string[];
 
 export const enabledChains = targetNetworks.find((network: Chain) => network.id === 1)
   ? targetNetworks
