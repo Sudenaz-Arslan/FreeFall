@@ -21,13 +21,13 @@ const Ajanim = () => {
 
   const validAgent = isAddress(agent);
 
-  const { data: myBalance } = useScaffoldReadContract({
+  const { data: myBalance, refetch: refetchBalance } = useScaffoldReadContract({
     contractName: "Freefall",
     functionName: "balance",
     args: [address],
     watch: true,
   });
-  const { data: limit } = useScaffoldReadContract({
+  const { data: limit, refetch: refetchLimit } = useScaffoldReadContract({
     contractName: "Freefall",
     functionName: "agentLimits",
     args: [address, validAgent ? (agent as `0x${string}`) : undefined],
@@ -46,6 +46,7 @@ const Ajanim = () => {
         args: [agent as `0x${string}`, parseEther(perItem), parseEther(total)],
       });
       setMsg("Kaydedildi ✅ Ajan bu limitleri aşamaz.");
+      await Promise.all([refetchBalance(), refetchLimit()]);
     } catch (e) {
       console.error(e);
       setMsg("Hata oldu, tarayıcı konsoluna bak.");

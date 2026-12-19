@@ -9,7 +9,7 @@ const Bakery = () => {
   const [name, setName] = useState("Çikolatalı pasta");
   const [start, setStart] = useState("0.1");
   const [floor, setFloor] = useState("0.03");
-  const [blocks, setBlocks] = useState("300");
+  const [blocks, setBlocks] = useState("150");
   const [msg, setMsg] = useState("");
 
   const { writeContractAsync, isPending } = useScaffoldWriteContract("Freefall");
@@ -21,7 +21,7 @@ const Bakery = () => {
         functionName: "createListing",
         args: [name, parseEther(start), parseEther(floor), BigInt(blocks)],
       });
-      setMsg("İlan açıldı ✅ Fiyat şimdi blok blok düşüyor.");
+      setMsg("İlan açıldı ✅ Fiyat şimdi blok blok düşüyor. Canlı panoya geç ve ajanları izle!");
     } catch (e) {
       console.error(e);
       setMsg("Hata oldu, tarayıcı konsoluna bak.");
