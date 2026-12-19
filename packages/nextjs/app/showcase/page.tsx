@@ -78,7 +78,7 @@ const Vitrin = () => {
   });
   const { writeContractAsync, isPending } = useScaffoldWriteContract("Freefall");
 
-  const ids = Array.from({ length: Number(count ?? 0n) }, (_, i) => BigInt(i)).reverse();
+  const ids = Array.from({ length: Number(count ?? 0n) }, (_, i) => BigInt(i)).reverse().slice(0, 3);
 
   return (
     <div className="p-8 flex flex-col items-center gap-6">
