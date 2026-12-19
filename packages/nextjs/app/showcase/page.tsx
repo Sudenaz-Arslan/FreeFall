@@ -32,7 +32,7 @@ const ListingCard = ({ id, block, me, myBalance, refetchBalance }: CardProps) =>
     functionName: "listings",
     args: [id],
     watch: false,
-    query: { refetchInterval: 3000 },
+    query: { refetchInterval: 5000 },
   });
   const { writeContractAsync, isPending } = useScaffoldWriteContract({ contractName: "Freefall" });
 
@@ -125,20 +125,20 @@ const Vitrin = () => {
     contractName: "Freefall",
     functionName: "listingCount",
     watch: false,
-    query: { refetchInterval: 3000 },
+    query: { refetchInterval: 5000 },
   });
   const { data: myBalance, refetch: refetchBalance } = useScaffoldReadContract({
     contractName: "Freefall",
     functionName: "balance",
     args: [address],
     watch: false,
-    query: { refetchInterval: 5000 },
+    query: { refetchInterval: 10000 },
   });
   const { writeContractAsync, isPending } = useScaffoldWriteContract({ contractName: "Freefall" });
 
   const ids = Array.from({ length: Number(count ?? 0n) }, (_, i) => BigInt(i))
     .reverse()
-    .slice(0, 6);
+    .slice(0, 3);
 
   return (
     <div className="flex min-h-screen flex-col items-center gap-6 bg-gradient-to-b from-[#120d24] via-[#0d0d14] to-[#1a0f2e] p-8">
