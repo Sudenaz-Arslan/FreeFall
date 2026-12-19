@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { HumanBuyer } from "./_components/HumanBuyer";
 import { QRCodeSVG } from "qrcode.react";
 
@@ -24,10 +24,24 @@ type Thoughts = {
 };
 
 const BLOCK_SEC = 0.3;
+const EXPLORER = "https://testnet.monadvision.com/tx/";
+
+const withTxLinks = (line: string) =>
+  line.split(/(0x[a-fA-F0-9]{64})/).map((part, i) =>
+    /^0x[a-fA-F0-9]{64}$/.test(part) ? (
+      <a key={i} href={EXPLORER + part} target="_blank" rel="noreferrer" className="link link-warning">
+        {part.slice(0, 10)}…
+      </a>
+    ) : (
+      <span key={i}>{part}</span>
+    ),
+  );
 
 export default function StagePage() {
   const [data, setData] = useState<Thoughts | null>(null);
   const [audienceUrl, setAudienceUrl] = useState("");
+  const lastPrice = useRef<Record<string, string>>({});
+  const frozen = useRef<Record<string, string>>({});
 
   useEffect(() => {
     setAudienceUrl(process.env.NEXT_PUBLIC_AUDIENCE_URL ?? `${window.location.origin}/`);
@@ -56,9 +70,16 @@ export default function StagePage() {
     );
   }
 
-  const open = data.listings.filter(l => !l.sold);
-  const hero = open[0] ?? data.listings[data.listings.length - 1];
-  const others = data.listings.filter(l => l.id !== hero?.id);
+  for (const l of data.listings) {
+    if (!l.sold) lastPrice.current[l.id] = l.price;
+    else if (!(l.id in frozen.current)) frozen.current[l.id] = lastPrice.current[l.id] ?? l.price;
+  }
+  const listings = data.listings.map(l => (l.sold ? { ...l, price: frozen.current[l.id] ?? l.price } : l));
+  const soldList = listings.filter(l => l.sold);
+  const savedMon = soldList.reduce((sum, l) => sum + (+l.startPrice - +l.price), 0);
+  const open = listings.filter(l => !l.sold);
+  const hero = open[0] ?? listings[listings.length - 1];
+  const others = listings.filter(l => l.id !== hero?.id);
   const pct = hero
     ? Math.max(0, Math.min(100, ((+hero.price - +hero.floorPrice) / (+hero.startPrice - +hero.floorPrice)) * 100))
     : 0;
@@ -113,10 +134,15 @@ export default function StagePage() {
             <div className="card-body items-center text-center">
               <div className="text-lg font-semibold">Telefonunla katıl, sen de kapış!</div>
               {audienceUrl && <QRCodeSVG value={audienceUrl} size={170} />}
-              <div className="text-xs opacity-60">cüzdan kurmana gerek yok</div>
+              <div className="text-xs opacity-60">cüzdanını bağla, ajanlarla yarış</div>
             </div>
           </div>
           <div className="stats stats-vertical bg-base-100 shadow-xl">
+            <div className="stat">
+              <div className="stat-title">Çöpten kurtarılan ürün</div>
+              <div className="stat-value text-success">🍰 {soldList.length}</div>
+              <div className="stat-desc">müşteri tasarrufu: {savedMon.toFixed(3)} MON</div>
+            </div>
             <div className="stat">
               <div className="stat-title">Alım denemesi</div>
               <div className="stat-value">{stats.attempts}</div>
@@ -157,7 +183,7 @@ export default function StagePage() {
             <ul className="max-h-48 space-y-1 overflow-y-auto font-mono text-sm">
               {data.log.slice(0, 10).map(e => (
                 <li key={e.t + e.line}>
-                  <span className="opacity-50">{new Date(e.t).toLocaleTimeString("tr-TR")}</span> {e.line}
+                  <span className="opacity-50">{new Date(e.t).toLocaleTimeString("tr-TR")}</span> {withTxLinks(e.line)}
                 </li>
               ))}
             </ul>

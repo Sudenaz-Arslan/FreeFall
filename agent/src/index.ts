@@ -162,7 +162,7 @@ async function runReal() {
     finally { busy = false; }
   };
 
-  try { wsPub.watchBlockNumber({ onBlockNumber: onBlock, onError: (e) => console.error("WS hatası:", e.message) }); }
+  try { pub.watchBlockNumber({ onBlockNumber: onBlock, pollingInterval: 500, onError: (e) => console.error("Blok okuma hatası:", e.message) }); }
   catch { note("WebSocket açılamadı, 300 ms'de bir yokluyorum."); pub.watchBlockNumber({ onBlockNumber: onBlock, pollingInterval: 300 }); }
 }
 
