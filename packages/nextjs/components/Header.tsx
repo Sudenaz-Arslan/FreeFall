@@ -20,6 +20,10 @@ export const menuLinks: HeaderMenuLink[] = [
     label: "Home",
     href: "/",
   },
+  {label: "Vitrin", href: "/showcase"},
+  {label: "Ajanım", href: "/my-agent"},
+  {label: "Fırın", href: "/bakery"},
+  
 
   {
     label: "Debug Contracts",
